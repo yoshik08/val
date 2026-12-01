@@ -4,6 +4,9 @@ Personal Valorant companion: daily store, Night Market (when live), VP/Radianite
 wallet, and agent-select side + teammates. Google sign-in, per-user encrypted
 Riot cookie jars in MongoDB.
 
+> This is the earlier web-only version. [yoshik.xyz/val](https://yoshik.xyz/val)
+> now serves the web store from [SexyVal](https://github.com/yoshik08/sexyval).
+
 ```
 apps/web  → Next.js 15 + TypeScript + Tailwind + Auth.js (Vercel)
 apps/api  → Express + TypeScript (Render, free web service)
@@ -33,7 +36,9 @@ A local `x-ssid` dev path exists for testing without Google.
 cd apps/api && npm install
 # create .env (see .env.example): API_JWT_SECRET, ENCRYPTION_KEY (openssl rand -hex 32)
 # VAL_FIXTURE=true enables fixture mode (ssid = FIXTURE_SSID) — no Riot needed
+# without MONGODB_URI an in-memory store is used (dev only)
 npm run dev
+npm run test:fixture   # smoke test against the fixture data
 
 # web (http://localhost:3000)
 cd apps/web && npm install
@@ -51,8 +56,10 @@ npm run dev
    Authorized redirect URIs: `<origin>/api/auth/callback/google`.
 3. **Render** — Web Service from `apps/api` (root dir `apps/api`,
    build `npm install && npm run build`, start `npm start`). Env:
-   `PORT=10000`, `MONGODB_URI`, `MONGO_DB=val`, `ENCRYPTION_KEY` (64 hex),
-   `API_JWT_SECRET` (same as web), `CORS_ORIGIN=https://<web>.vercel.app`.
+   `PORT=10000`, `MONGODB_URI`, `ENCRYPTION_KEY` (64 hex),
+   `API_JWT_SECRET` (same as web), `CORS_ORIGIN=https://<web>.vercel.app`, and
+   `INTERNAL_SECRET` if a cron calls `POST /internal/refresh-tokens` to keep
+   stored Riot tokens fresh. The database name is always `val`.
 4. **Vercel** — import repo, root directory `apps/web`. Env: `AUTH_SECRET`,
    `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_URL=https://<web>.vercel.app`,
    `NEXT_PUBLIC_API_URL=https://<api>.onrender.com`, `API_JWT_SECRET`.
